@@ -21,7 +21,10 @@ from googleapiclient.discovery import build
 
 router = APIRouter(prefix="/api/v1/integrations/google", tags=["Google"])
 ROOT = Path(__file__).resolve().parents[2]
-DB_PATH = Path(os.getenv("KIOSK_DATA_DIR", ROOT / "data")) / "integrations.sqlite3"
+DATA_DIR = Path(os.getenv("KIOSK_DATA_DIR", str(ROOT / "data")))
+if not DATA_DIR.is_absolute():
+    DATA_DIR = ROOT / DATA_DIR
+DB_PATH = DATA_DIR / "integrations.sqlite3"
 CLIENT_FILE = os.getenv("GOOGLE_CLIENT_SECRETS_FILE", str(ROOT / "config" / "google-oauth-client.json"))
 REDIRECT_URI = os.getenv("GOOGLE_REDIRECT_URI", "http://127.0.0.1:8000/api/v1/integrations/google/callback")
 SCOPES = {
@@ -42,7 +45,11 @@ def _fernet() -> Fernet:
 
 def _db() -> sqlite3.Connection:
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    DB_PATH.parent.chmod(0o700)
+    try:
+        DB_PATH.parent.chmod(0o700)
+    except OSError:
+        # Permission bits are not available on every supported operating system.
+        pass
     connection = sqlite3.connect(DB_PATH)
     connection.execute("""CREATE TABLE IF NOT EXISTS google_credentials (
         service TEXT PRIMARY KEY,
@@ -51,7 +58,7 @@ def _db() -> sqlite3.Connection:
     )""")
     try:
         DB_PATH.chmod(0o600)
-    except FileNotFoundError:
+    except OSError:
         pass
     return connection
 
@@ -81,9 +88,12 @@ def _load_credentials(service: str) -> Credentials | None:
 
 
 def _flow(service: str, state: str | None = None) -> Flow:
-    if not Path(CLIENT_FILE).is_file():
+    client_file = Path(CLIENT_FILE)
+    if not client_file.is_absolute():
+        client_file = ROOT / client_file
+    if not client_file.is_file():
         raise HTTPException(503, "Google OAuth client file is missing. See config/google-oauth-client.example.json.")
-    flow = Flow.from_client_secrets_file(CLIENT_FILE, scopes=SCOPES[service], state=state)
+    flow = Flow.from_client_secrets_file(str(client_file), scopes=SCOPES[service], state=state)
     flow.redirect_uri = REDIRECT_URI
     return flow
 
