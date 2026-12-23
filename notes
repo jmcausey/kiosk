@@ -1,0 +1,19 @@
+Getting Google connected
+Before the integrations can retrieve your actual information, you'll need to configure a Google Cloud OAuth application.
+1. Open the Google Cloud Console.
+2. Create a project.
+3. Enable Gmail API and Google Calendar API.
+4. Create a Web application OAuth client.
+5. Set the authorized redirect URI to:
+
+http://127.0.0.1:8000/api/v1/integrations/google/callback
+
+6. Copy config/google-oauth-client.example.json to config/google-oauth-client.json and enter your credentials.
+7. Copy .env.example to .env and generate the two secrets described in the README.
+Then visit:
+
+http://127.0.0.1:8000/setup
+
+One caveat: Gmail's metadata scope is classified as restricted by Google. 
+A public release will require OAuth verification and may require a security 
+assessment for restricted-scope data handling.
