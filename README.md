@@ -1,7 +1,7 @@
 # **Linux Screensaver Dashboard**
 
-[https\://gemini.google.com/app/f3edef1641e675c3](https://gemini.google.com/app/f3edef1641e675c3)
 
+# Gemini
 # User prompt: 
 	I want to turn my linux laptops screensaver 
 	into to primary data/media interface to the computer 
