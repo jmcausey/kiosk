@@ -41,7 +41,28 @@ The backend supplies content and data. The frontend decides how those pieces are
     pip install -r requirements.txt
     uvicorn app:app --host 127.0.0.1 --port 8000 --reload
 
-Open http://127.0.0.1:8000/ in a browser. The health endpoint is http://127.0.0.1:8000/api/v1/health.
+Open http://127.0.0.1:8000/ in a browser. The health endpoint is http://127.0.0.1:8000/api/v1/health. Private service connections are configured at http://127.0.0.1:8000/setup.
+
+## Google connections
+
+Kiosk supports optional, separately authorized, read-only Google Calendar and Gmail connections. Calendar displays the next event time without its title or location by default. Gmail displays only the unread count; message bodies and subjects are not fetched. Google credentials are encrypted in the local SQLite database.
+
+1. In Google Cloud Console, create a project, enable the **Google Calendar API** and **Gmail API**, and configure the OAuth consent screen.
+2. Create an OAuth client ID of type **Web application**. Add this authorized redirect URI: `http://127.0.0.1:8000/api/v1/integrations/google/callback`.
+3. Copy `config/google-oauth-client.example.json` to `config/google-oauth-client.json` and fill in the client ID and secret. This real credentials file is ignored by Git.
+4. Copy `.env.example` to `.env`. Generate secrets:
+
+       python -c "import secrets; print(secrets.token_urlsafe(48))"
+       python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+
+   Put the first value in `KIOSK_SESSION_SECRET` and the second in `KIOSK_TOKEN_ENCRYPTION_KEY`.
+5. Restart Kiosk and visit `/setup` to connect Calendar and Gmail independently.
+
+The application requests `calendar.events.readonly` and `gmail.metadata`; it does not request permission to send, modify, or delete mail or calendar events. Gmail metadata is a Google restricted scope and public distribution may require OAuth verification. Do not expose the local Kiosk server to the public internet without HTTPS, secure cookies, and a reviewed deployment configuration.
+
+Google News headlines are read from its public RSS feed and do not require account access. Additional feeds can be configured with `KIOSK_NEWS_FEEDS` in `.env`, as comma-separated `Display name|https://feed-url` entries.
+
+Set `KIOSK_SHOW_EVENT_DETAILS=true` only if the display is in a private space. The default is false.
 
 ## Initial canvas
 
