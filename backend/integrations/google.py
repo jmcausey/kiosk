@@ -112,6 +112,9 @@ def google_status() -> dict[str, Any]:
 def connect_google(service: str, request: Request):
     if service not in SCOPES:
         raise HTTPException(404, "Supported services are calendar and gmail.")
+    if not os.getenv("KIOSK_SESSION_SECRET"):
+        raise HTTPException(503, "Set a unique KIOSK_SESSION_SECRET before connecting Google.")
+    _fernet()
     flow = _flow(service)
     authorization_url, state = flow.authorization_url(
         access_type="offline",
