@@ -34,3 +34,16 @@ body { min-height: 100svh; overflow: hidden; }
 @keyframes flow { to { stroke-dashoffset: -360; } }
 @media (max-width: 700px) { body { overflow: auto; } .canvas { min-height: 100svh; grid-template-columns: 1fr; grid-template-rows: auto auto auto 1fr auto; gap: 5vh; padding: 28px 24px; } .weather-card { justify-self: stretch; width: 100%; } .signal-card { grid-column: 1; } .footer { gap: 12px; flex-wrap: wrap; font-size: 8px; } #clock { font-size: clamp(5rem,20vw,8rem); } }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; } }
+
+
+.brief-row { display:flex; align-items:center; gap:16px; margin:25px 0; }
+.brief-icon { display:grid; place-items:center; width:38px; height:38px; flex:0 0 38px; border:1px solid #d5e0d526; border-radius:50%; color:#d8b995; font-size:19px; }
+.brief-row div { display:flex; flex-direction:column; gap:5px; min-width:0; }
+.brief-label { color:#a5b0a9; font:9px 'DM Mono',monospace; letter-spacing:.15em; }
+.brief-row strong { color:#e9eee9; font-size:clamp(14px,1.2vw,17px); font-weight:400; }
+.brief-row small { color:#87948c; font-size:11px; }
+.brief-row a { color:#b5d4c9; text-decoration:none; }
+.headlines { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 28px; margin:20px 0 4px; }
+.headline { display:flex; flex-direction:column; gap:5px; margin:0; color:#dce4dd; font-size:clamp(12px,1.05vw,15px); line-height:1.45; font-weight:300; }
+.headline small { color:#89968e; font:9px 'DM Mono',monospace; letter-spacing:.1em; text-transform:uppercase; }
+@media(max-width:700px) { .headlines { grid-template-columns:1fr; } .signal-card { max-width:none; } }
