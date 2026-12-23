@@ -1,0 +1,36 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&family=Manrope:wght@300;400;500&display=swap');
+
+:root { color-scheme: dark; font-family: 'DM Sans', sans-serif; background: #101416; color: #e9eee9; font-synthesis: none; }
+* { box-sizing: border-box; }
+html, body { width: 100%; min-height: 100%; margin: 0; }
+body { min-height: 100svh; overflow: hidden; }
+.canvas { position: relative; isolation: isolate; display: grid; grid-template-columns: 1.15fr .85fr; grid-template-rows: auto 1fr 1fr auto; gap: 2.5vh 5vw; min-height: 100svh; padding: clamp(24px, 4vw, 72px); overflow: hidden; }
+.atmosphere { position: absolute; z-index: -2; inset: -20%; background: radial-gradient(ellipse at 72% 22%, #52645a55, transparent 34%), radial-gradient(ellipse at 18% 85%, #80694a33, transparent 36%), linear-gradient(135deg,#11191a,#111416 60%,#1b211f); animation: drift 48s ease-in-out infinite alternate; }
+.atmosphere::after { content: ''; position: absolute; inset: 0; opacity: .12; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E"); }
+.masthead,.footer { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; font: 10px 'DM Mono', monospace; letter-spacing: .16em; color: #a5b0a9; }
+.live-indicator { display: flex; align-items: center; gap: 10px; }
+.live-indicator i { width: 6px; height: 6px; border-radius: 50%; background: #b5d4c9; box-shadow: 0 0 12px #b5d4c9; }
+.element { opacity: 0; transform: translateY(12px); animation: arrive 1.8s cubic-bezier(.2,.7,.2,1) forwards; }
+.time-block { align-self: center; animation-delay: .2s; }
+.eyebrow { margin: 0; color: #a5b0a9; font: 10px 'DM Mono', monospace; letter-spacing: .17em; }
+#clock { display: block; margin: 1.1rem 0 .6rem; font: 300 clamp(5rem, 12vw, 12rem)/.95 Manrope, sans-serif; letter-spacing: -.085em; font-variant-numeric: tabular-nums; }
+.time-note { margin: 1.5rem 0 0; color: #bdc7c0; font-size: clamp(14px,1.2vw,18px); font-weight: 300; letter-spacing: .04em; }
+.weather-card { align-self: center; justify-self: end; width: min(100%, 390px); padding: clamp(22px,2.4vw,38px); border: 1px solid #d5e0d51c; background: linear-gradient(145deg,#dce9df0c,#dce9df03); backdrop-filter: blur(12px); animation-delay: .65s; }
+.weather-main { display: flex; align-items: center; gap: 18px; margin: 30px 0 10px; }
+.weather-symbol { color: #d8b995; font-size: 38px; }
+.weather-value { font-size: clamp(19px,2vw,27px); font-weight: 300; }
+.muted { color: #87948c; font-size: 12px; line-height: 1.7; }
+.hairline { height: 1px; margin: 26px 0; background: #d5e0d51c; }
+.weather-foot { margin: 12px 0 0; color: #bdc7c0; font-size: 13px; font-weight: 300; }
+.signal-card { grid-column: 1 / -1; align-self: end; max-width: 780px; width: 100%; animation-delay: 1s; }
+.signal-heading { display: flex; justify-content: space-between; }
+.signal { display: block; width: 100%; height: clamp(100px,15vh,180px); margin-top: 8px; overflow: visible; }
+.wave { fill: none; stroke: url(#wave); stroke-width: 1.2; opacity: .7; stroke-dasharray: 7 11; animation: flow 32s linear infinite; }
+.wave-two { opacity: .3; stroke-dasharray: 2 13; animation-duration: 46s; animation-direction: reverse; }
+.signal-caption { margin: 0; color: #87948c; font-size: 12px; font-weight: 300; letter-spacing: .04em; }
+.footer { align-self: end; color: #78847d; }
+@keyframes arrive { to { opacity: 1; transform: translateY(0); } }
+@keyframes drift { to { transform: translate3d(2%, -2%, 0) scale(1.04); } }
+@keyframes flow { to { stroke-dashoffset: -360; } }
+@media (max-width: 700px) { body { overflow: auto; } .canvas { min-height: 100svh; grid-template-columns: 1fr; grid-template-rows: auto auto auto 1fr auto; gap: 5vh; padding: 28px 24px; } .weather-card { justify-self: stretch; width: 100%; } .signal-card { grid-column: 1; } .footer { gap: 12px; flex-wrap: wrap; font-size: 8px; } #clock { font-size: clamp(5rem,20vw,8rem); } }
+@media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; } }

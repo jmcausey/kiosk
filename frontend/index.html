@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101416">
+  <meta name="description" content="A calm, continuously evolving ambient information canvas.">
+  <title>Kiosk — Ambient Canvas</title>
+  <link rel="stylesheet" href="/assets/css/canvas.css">
+  <script src="/assets/js/canvas.js" defer></script>
+</head>
+<body>
+  <main class="canvas" aria-label="Ambient information canvas">
+    <div class="atmosphere" aria-hidden="true"></div>
+    <header class="masthead">
+      <span class="eyebrow">A moment in the world</span>
+      <span class="live-indicator"><i></i> AMBIENT CANVAS</span>
+    </header>
+
+    <section class="time-block element" aria-label="Current time">
+      <p class="eyebrow" id="date">Loading date</p>
+      <time id="clock">--:--</time>
+      <p class="time-note">A little space to pause.</p>
+    </section>
+
+    <section class="weather-card element" aria-label="Weather source status">
+      <span class="eyebrow">LOCAL CONDITIONS</span>
+      <div class="weather-main"><span class="weather-symbol" aria-hidden="true">◌</span><span class="weather-value">Awaiting a source</span></div>
+      <p class="muted">Live weather will appear here when a provider is configured.</p>
+      <div class="hairline"></div>
+      <span class="eyebrow">THE DAY, IN MOTION</span>
+      <p class="weather-foot">A quiet view of changing conditions.</p>
+    </section>
+
+    <section class="signal-card element" aria-label="Animated ambient signal">
+      <div class="signal-heading"><span class="eyebrow">A CONTINUOUS SIGNAL</span><span class="muted">FORM STUDY 01</span></div>
+      <svg class="signal" viewBox="0 0 620 180" role="img" aria-label="Slowly animated abstract wave">
+        <defs><linearGradient id="wave" x1="0" x2="1"><stop stop-color="#b5d4c9"/><stop offset="1" stop-color="#d8b995"/></linearGradient></defs>
+        <path class="wave wave-one" d="M0 95 C70 20 120 170 200 95 S330 20 410 95 S540 170 620 95"/>
+        <path class="wave wave-two" d="M0 110 C80 170 130 35 220 100 S360 160 440 90 S550 35 620 105"/>
+      </svg>
+      <p class="signal-caption">Small changes make a larger picture.</p>
+    </section>
+
+    <footer class="footer"><span>OBSERVE · BREATHE · BEGIN AGAIN</span><span id="local-zone"></span></footer>
+  </main>
+</body>
+</html>
