@@ -1,0 +1,182 @@
+"""Read-only Google Calendar and Gmail integrations.
+
+OAuth credentials are encrypted at rest. Each service is authorized separately.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sqlite3
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any
+
+from cryptography.fernet import Fernet, InvalidToken
+from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import RedirectResponse
+from google.auth.transport.requests import Request as GoogleRequest
+from google.oauth2.credentials import Credentials
+from google_auth_oauthlib.flow import Flow
+from googleapiclient.discovery import build
+
+router = APIRouter(prefix="/api/v1/integrations/google", tags=["Google"])
+ROOT = Path(__file__).resolve().parents[2]
+DB_PATH = Path(os.getenv("KIOSK_DATA_DIR", ROOT / "data")) / "integrations.sqlite3"
+CLIENT_FILE = os.getenv("GOOGLE_CLIENT_SECRETS_FILE", str(ROOT / "config" / "google-oauth-client.json"))
+REDIRECT_URI = os.getenv("GOOGLE_REDIRECT_URI", "http://127.0.0.1:8000/api/v1/integrations/google/callback")
+SCOPES = {
+    "calendar": ["https://www.googleapis.com/auth/calendar.events.readonly"],
+    "gmail": ["https://www.googleapis.com/auth/gmail.metadata"],
+}
+
+
+def _fernet() -> Fernet:
+    key = os.getenv("KIOSK_TOKEN_ENCRYPTION_KEY")
+    if not key:
+        raise HTTPException(503, "Google integration is not configured: set KIOSK_TOKEN_ENCRYPTION_KEY.")
+    try:
+        return Fernet(key.encode())
+    except (ValueError, TypeError) as exc:
+        raise HTTPException(500, "KIOSK_TOKEN_ENCRYPTION_KEY must be a valid Fernet key.") from exc
+
+
+def _db() -> sqlite3.Connection:
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    DB_PATH.parent.chmod(0o700)
+    connection = sqlite3.connect(DB_PATH)
+    connection.execute("""CREATE TABLE IF NOT EXISTS google_credentials (
+        service TEXT PRIMARY KEY,
+        encrypted_credentials BLOB NOT NULL,
+        updated_at TEXT NOT NULL
+    )""")
+    try:
+        DB_PATH.chmod(0o600)
+    except FileNotFoundError:
+        pass
+    return connection
+
+
+def _save_credentials(service: str, credentials: Credentials) -> None:
+    encrypted = _fernet().encrypt(credentials.to_json().encode())
+    with _db() as connection:
+        connection.execute(
+            "INSERT INTO google_credentials(service, encrypted_credentials, updated_at) VALUES (?, ?, ?) "
+            "ON CONFLICT(service) DO UPDATE SET encrypted_credentials=excluded.encrypted_credentials, updated_at=excluded.updated_at",
+            (service, encrypted, datetime.now(timezone.utc).isoformat()),
+        )
+
+
+def _load_credentials(service: str) -> Credentials | None:
+    with _db() as connection:
+        row = connection.execute(
+            "SELECT encrypted_credentials FROM google_credentials WHERE service = ?", (service,)
+        ).fetchone()
+    if not row:
+        return None
+    try:
+        payload = _fernet().decrypt(row[0]).decode()
+    except InvalidToken as exc:
+        raise HTTPException(500, "Stored Google credentials could not be decrypted. Check the encryption key.") from exc
+    return Credentials.from_authorized_user_info(json.loads(payload), SCOPES[service])
+
+
+def _flow(service: str, state: str | None = None) -> Flow:
+    if not Path(CLIENT_FILE).is_file():
+        raise HTTPException(503, "Google OAuth client file is missing. See config/google-oauth-client.example.json.")
+    flow = Flow.from_client_secrets_file(CLIENT_FILE, scopes=SCOPES[service], state=state)
+    flow.redirect_uri = REDIRECT_URI
+    return flow
+
+
+def _authorized_credentials(service: str) -> Credentials:
+    credentials = _load_credentials(service)
+    if not credentials:
+        raise HTTPException(404, f"Google {service} is not connected.")
+    if credentials.expired and credentials.refresh_token:
+        credentials.refresh(GoogleRequest())
+        _save_credentials(service, credentials)
+    if not credentials.valid:
+        raise HTTPException(401, f"Google {service} authorization expired. Reconnect the service.")
+    return credentials
+
+
+@router.get("/status")
+def google_status() -> dict[str, Any]:
+    with _db() as connection:
+        rows = connection.execute("SELECT service, updated_at FROM google_credentials").fetchall()
+    connected = {service: {"connected": True, "updated_at": updated} for service, updated in rows}
+    return {service: connected.get(service, {"connected": False}) for service in SCOPES}
+
+
+@router.get("/connect/{service}")
+def connect_google(service: str, request: Request):
+    if service not in SCOPES:
+        raise HTTPException(404, "Supported services are calendar and gmail.")
+    flow = _flow(service)
+    authorization_url, state = flow.authorization_url(
+        access_type="offline",
+        include_granted_scopes="true",
+        prompt="consent",
+    )
+    request.session["google_oauth_state"] = state
+    request.session["google_oauth_service"] = service
+    return RedirectResponse(authorization_url)
+
+
+@router.get("/callback")
+def google_callback(request: Request):
+    service = request.session.pop("google_oauth_service", None)
+    expected_state = request.session.pop("google_oauth_state", None)
+    returned_state = request.query_params.get("state")
+    if service not in SCOPES or not expected_state or returned_state != expected_state:
+        raise HTTPException(400, "Google OAuth state validation failed. Start the connection again.")
+    if request.query_params.get("error"):
+        raise HTTPException(400, "Google authorization was not completed.")
+    flow = _flow(service, state=expected_state)
+    flow.fetch_token(authorization_response=str(request.url))
+    _save_credentials(service, flow.credentials)
+    return RedirectResponse("/setup?connected=" + service, status_code=303)
+
+
+@router.delete("/disconnect/{service}")
+def disconnect_google(service: str) -> dict[str, str]:
+    if service not in SCOPES:
+        raise HTTPException(404, "Supported services are calendar and gmail.")
+    with _db() as connection:
+        connection.execute("DELETE FROM google_credentials WHERE service = ?", (service,))
+    return {"status": "disconnected", "service": service}
+
+
+@router.get("/calendar/next")
+def next_calendar_events() -> dict[str, Any]:
+    credentials = _authorized_credentials("calendar")
+    service = build("calendar", "v3", credentials=credentials, cache_discovery=False)
+    now = datetime.now(timezone.utc)
+    result = service.events().list(
+        calendarId="primary",
+        timeMin=now.isoformat(),
+        timeMax=(now + timedelta(days=1)).isoformat(),
+        maxResults=5,
+        singleEvents=True,
+        orderBy="startTime",
+    ).execute()
+    show_details = os.getenv("KIOSK_SHOW_EVENT_DETAILS", "false").lower() == "true"
+    events = []
+    for item in result.get("items", []):
+        start = item.get("start", {}).get("dateTime", item.get("start", {}).get("date"))
+        events.append({
+            "start": start,
+            "title": item.get("summary", "Scheduled event") if show_details else "Scheduled event",
+            "location": item.get("location") if show_details else None,
+        })
+    return {"events": events, "details_visible": show_details}
+
+
+@router.get("/gmail/unread")
+def gmail_unread() -> dict[str, int]:
+    credentials = _authorized_credentials("gmail")
+    service = build("gmail", "v1", credentials=credentials, cache_discovery=False)
+    result = service.users().messages().list(
+        userId="me", q="in:inbox is:unread", maxResults=1
+    ).execute()
+    return {"unread": int(result.get("resultSizeEstimate", 0))}
