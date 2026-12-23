@@ -1,0 +1,12 @@
+# Kiosk canvas defaults. The first implementation keeps layout in CSS;
+# these settings define the intended runtime behavior for the next iteration.
+canvas:
+  mode: ambient
+  interaction: passive
+  refresh_interval_seconds: 60
+  transition_seconds: 8
+  reduced_motion_respected: true
+  elements:
+    - clock
+    - weather
+    - ambient_signal
