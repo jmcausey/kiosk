@@ -169,6 +169,7 @@ def next_calendar_events() -> dict[str, Any]:
         start = item.get("start", {}).get("dateTime", item.get("start", {}).get("date"))
         events.append({
             "start": start,
+            "all_day": "date" in item.get("start", {}),
             "title": item.get("summary", "Scheduled event") if show_details else "Scheduled event",
             "location": item.get("location") if show_details else None,
         })
