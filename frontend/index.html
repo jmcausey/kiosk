@@ -23,17 +23,27 @@
       <p class="time-note">A little space to pause.</p>
     </section>
 
-    <section class="weather-card element" aria-label="Weather source status">
-      <span class="eyebrow">LOCAL CONDITIONS</span>
-      <div class="weather-main"><span class="weather-symbol" aria-hidden="true">◌</span><span class="weather-value">Awaiting a source</span></div>
-      <p class="muted">Live weather will appear here when a provider is configured.</p>
+    <section class="weather-card element" aria-label="Personal briefing">
+      <span class="eyebrow">YOUR DAY</span>
+      <div class="brief-row">
+        <span class="brief-icon" aria-hidden="true">◷</span>
+        <div><span class="brief-label">NEXT ON YOUR CALENDAR</span><strong id="next-event">Calendar not connected</strong><small id="next-event-time">Connect privately in setup</small></div>
+      </div>
       <div class="hairline"></div>
-      <span class="eyebrow">THE DAY, IN MOTION</span>
-      <p class="weather-foot">A quiet view of changing conditions.</p>
+      <div class="brief-row">
+        <span class="brief-icon" aria-hidden="true">✉</span>
+        <div><span class="brief-label">INBOX</span><strong id="unread-count">Gmail not connected</strong><small>Unread messages · message contents stay private</small></div>
+      </div>
+      <div class="hairline"></div>
+      <div class="brief-row">
+        <span class="brief-icon" aria-hidden="true">◎</span>
+        <div><span class="brief-label">CONNECTIONS</span><strong id="connection-state">Checking services…</strong><small><a href="/setup">Private setup</a></small></div>
+      </div>
     </section>
 
-    <section class="signal-card element" aria-label="Animated ambient signal">
-      <div class="signal-heading"><span class="eyebrow">A CONTINUOUS SIGNAL</span><span class="muted">FORM STUDY 01</span></div>
+    <section class="signal-card element" aria-label="World headlines and ambient signal">
+      <div class="signal-heading"><span class="eyebrow">A WINDOW ON THE WORLD</span><span class="muted">LATEST HEADLINES</span></div>
+      <div id="headlines" class="headlines"><p class="muted">Gathering the latest headlines…</p></div>
       <svg class="signal" viewBox="0 0 620 180" role="img" aria-label="Slowly animated abstract wave">
         <defs><linearGradient id="wave" x1="0" x2="1"><stop stop-color="#b5d4c9"/><stop offset="1" stop-color="#d8b995"/></linearGradient></defs>
         <path class="wave wave-one" d="M0 95 C70 20 120 170 200 95 S330 20 410 95 S540 170 620 95"/>
