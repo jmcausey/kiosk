@@ -1,16 +1,18 @@
 import os
 from pathlib import Path
 
+from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
-from backend.integrations.google import router as google_router
-from backend.integrations.news import router as news_router
-
 ROOT = Path(__file__).resolve().parent
 FRONTEND = ROOT / "frontend"
+load_dotenv(ROOT / ".env")
+
+from backend.integrations.google import router as google_router
+from backend.integrations.news import router as news_router
 
 app = FastAPI(title="Kiosk", version="0.2.0")
 app.add_middleware(
