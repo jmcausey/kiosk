@@ -1,0 +1,2 @@
+# kiosk
+kiosk for apps
