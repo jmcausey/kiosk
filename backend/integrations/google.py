@@ -191,6 +191,6 @@ def gmail_unread() -> dict[str, int]:
     credentials = _authorized_credentials("gmail")
     service = build("gmail", "v1", credentials=credentials, cache_discovery=False)
     result = service.users().messages().list(
-        userId="me", q="in:inbox is:unread", maxResults=1
+        userId="me", labelIds=["INBOX", "UNREAD"], maxResults=1
     ).execute()
     return {"unread": int(result.get("resultSizeEstimate", 0))}
