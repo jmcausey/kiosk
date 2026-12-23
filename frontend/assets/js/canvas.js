@@ -36,7 +36,7 @@
     if (calendar.status === 'fulfilled') {
       const event = calendar.value.events?.[0];
       document.querySelector('#next-event').textContent = event ? event.title : 'Nothing scheduled today';
-      document.querySelector('#next-event-time').textContent = event ? new Date(event.start).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'A little room in the day';
+      document.querySelector('#next-event-time').textContent = event ? event.all_day ? 'All day' : new Date(event.start).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'A little room in the day';
     } else {
       document.querySelector('#next-event-time').textContent = 'Connect Calendar in private setup';
     }
