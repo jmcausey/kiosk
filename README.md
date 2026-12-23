@@ -58,7 +58,7 @@ Kiosk supports optional, separately authorized, read-only Google Calendar and Gm
    Put the first value in `KIOSK_SESSION_SECRET` and the second in `KIOSK_TOKEN_ENCRYPTION_KEY`.
 5. Restart Kiosk and visit `/setup` to connect Calendar and Gmail independently.
 
-The application requests `calendar.events.readonly` and `gmail.metadata`; it does not request permission to send, modify, or delete mail or calendar events. Gmail metadata is a Google restricted scope and public distribution may require OAuth verification. Do not expose the local Kiosk server to the public internet without HTTPS, secure cookies, and a reviewed deployment configuration.
+The application requests `calendar.events.readonly` and `gmail.metadata`; it does not request permission to send, modify, or delete mail or calendar events. Gmail metadata is a Google restricted scope. Public distribution requires OAuth verification, and Google's policy requires a security assessment when restricted-scope data is stored on or transmitted through your server. Do not expose the local Kiosk server to the public internet without HTTPS, secure cookies, and a reviewed deployment configuration.
 
 Google News headlines are read from its public RSS feed and do not require account access. Additional feeds can be configured with `KIOSK_NEWS_FEEDS` in `.env`, as comma-separated `Display name|https://feed-url` entries.
 
