@@ -33,6 +33,9 @@ SCOPES = {
     # Needed for sender, subject, and Gmail-generated message snippets.
     "gmail": ["https://www.googleapis.com/auth/gmail.readonly"],
 }
+# Older Kiosk builds requested this narrower scope. Google may include it in
+# the response when the user has already granted it to this OAuth client.
+LEGACY_SCOPES = ["https://www.googleapis.com/auth/gmail.metadata"]
 
 
 def _fernet() -> Fernet:
@@ -172,8 +175,10 @@ def google_callback(request: Request):
     flow = _flow(service, state=expected_state, code_verifier=code_verifier)
     # Google may return scopes previously granted to the same OAuth client.
     flow.oauth2session.scope = [
-        scope for service_scopes in SCOPES.values() for scope in service_scopes
-    ]
+        scope
+        for service_scopes in SCOPES.values()
+        for scope in service_scopes
+    ] + LEGACY_SCOPES
     flow.fetch_token(authorization_response=str(request.url))
     _save_credentials(service, flow.credentials)
     return RedirectResponse("/setup?connected=" + service, status_code=303)
