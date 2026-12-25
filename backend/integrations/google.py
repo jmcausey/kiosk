@@ -8,6 +8,7 @@ import json
 import os
 import sqlite3
 from datetime import datetime, timedelta, timezone
+from email.utils import parseaddr
 from pathlib import Path
 from typing import Any
 
@@ -29,7 +30,8 @@ CLIENT_FILE = os.getenv("GOOGLE_CLIENT_SECRETS_FILE", str(ROOT / "config" / "goo
 REDIRECT_URI = os.getenv("GOOGLE_REDIRECT_URI", "http://127.0.0.1:8000/api/v1/integrations/google/callback")
 SCOPES = {
     "calendar": ["https://www.googleapis.com/auth/calendar.events.readonly"],
-    "gmail": ["https://www.googleapis.com/auth/gmail.metadata"],
+    # Needed for sender, subject, and Gmail-generated message snippets.
+    "gmail": ["https://www.googleapis.com/auth/gmail.readonly"],
 }
 
 
@@ -48,7 +50,6 @@ def _db() -> sqlite3.Connection:
     try:
         DB_PATH.parent.chmod(0o700)
     except OSError:
-        # Permission bits are not available on every supported operating system.
         pass
     connection = sqlite3.connect(DB_PATH)
     connection.execute("""CREATE TABLE IF NOT EXISTS google_credentials (
@@ -98,8 +99,7 @@ def _flow(
     if not client_file.is_file():
         raise HTTPException(
             503,
-            "Google OAuth client file is missing. "
-            "See config/google-oauth-client.example.json.",
+            "Google OAuth client file is missing. See config/google-oauth-client.example.json.",
         )
 
     flow = Flow.from_client_secrets_file(
@@ -110,6 +110,7 @@ def _flow(
     )
     flow.redirect_uri = REDIRECT_URI
     return flow
+
 
 def _authorized_credentials(service: str) -> Credentials:
     credentials = _load_credentials(service)
@@ -131,21 +132,16 @@ def google_status() -> dict[str, Any]:
     return {service: connected.get(service, {"connected": False}) for service in SCOPES}
 
 
-
 @router.get("/connect/{service}")
 def connect_google(service: str, request: Request):
     if service not in SCOPES:
         raise HTTPException(404, "Supported services are calendar and gmail.")
 
     if not os.getenv("KIOSK_SESSION_SECRET"):
-        raise HTTPException(
-            503,
-            "Set a unique KIOSK_SESSION_SECRET before connecting Google.",
-        )
+        raise HTTPException(503, "Set a unique KIOSK_SESSION_SECRET before connecting Google.")
 
     _fernet()
     flow = _flow(service)
-
     authorization_url, state = flow.authorization_url(
         access_type="offline",
         include_granted_scopes="true",
@@ -155,9 +151,7 @@ def connect_google(service: str, request: Request):
     request.session["google_oauth_state"] = state
     request.session["google_oauth_service"] = service
     request.session[f"google_oauth_code_verifier_{service}"] = flow.code_verifier
-
     return RedirectResponse(authorization_url)
-
 
 
 @router.get("/callback")
@@ -167,41 +161,21 @@ def google_callback(request: Request):
     returned_state = request.query_params.get("state")
 
     if service not in SCOPES or not expected_state or returned_state != expected_state:
-        raise HTTPException(
-            400,
-            "Google OAuth state validation failed. Start the connection again.",
-        )
+        raise HTTPException(400, "Google OAuth state validation failed. Start the connection again.")
 
-    code_verifier = request.session.pop(
-        f"google_oauth_code_verifier_{service}",
-        None,
-    )
-
+    code_verifier = request.session.pop(f"google_oauth_code_verifier_{service}", None)
     if not code_verifier:
-        raise HTTPException(
-            400,
-            "Google OAuth PKCE verifier is missing. Start the connection again.",
-        )
-
+        raise HTTPException(400, "Google OAuth PKCE verifier is missing. Start the connection again.")
     if request.query_params.get("error"):
         raise HTTPException(400, "Google authorization was not completed.")
 
-    flow = _flow(
-    service,
-    state=expected_state,
-    code_verifier=code_verifier,
-)
-
-# Google returns previously granted scopes as well as the newly
-# requested scope. Tell OAuthlib to expect the combined permissions.
+    flow = _flow(service, state=expected_state, code_verifier=code_verifier)
+    # Google may return scopes previously granted to the same OAuth client.
     flow.oauth2session.scope = [
-        scope
-        for service_scopes in SCOPES.values()
-        for scope in service_scopes ]
-
+        scope for service_scopes in SCOPES.values() for scope in service_scopes
+    ]
     flow.fetch_token(authorization_response=str(request.url))
     _save_credentials(service, flow.credentials)
-
     return RedirectResponse("/setup?connected=" + service, status_code=303)
 
 
@@ -232,9 +206,11 @@ def next_calendar_events() -> dict[str, Any]:
     for item in result.get("items", []):
         start = item.get("start", {}).get("dateTime", item.get("start", {}).get("date"))
         events.append({
+            "id": item.get("id"),
             "start": start,
             "all_day": "date" in item.get("start", {}),
             "title": item.get("summary", "Scheduled event") if show_details else "Scheduled event",
+            "summary": item.get("description", "") if show_details else "",
             "location": item.get("location") if show_details else None,
         })
     return {"events": events, "details_visible": show_details}
@@ -248,3 +224,64 @@ def gmail_unread() -> dict[str, int]:
         userId="me", labelIds=["INBOX", "UNREAD"], maxResults=1
     ).execute()
     return {"unread": int(result.get("resultSizeEstimate", 0))}
+
+
+@router.get("/gmail/messages")
+def gmail_messages(limit: int = 8) -> dict[str, Any]:
+    """Return a small set of unread inbox message headers and Gmail snippets.
+
+    Message bodies and attachments are never fetched or persisted.
+    """
+    if not 1 <= limit <= 12:
+        raise HTTPException(400, "limit must be between 1 and 12.")
+
+    credentials = _authorized_credentials("gmail")
+    service = build("gmail", "v1", credentials=credentials, cache_discovery=False)
+    listing = service.users().messages().list(
+        userId="me",
+        labelIds=["INBOX", "UNREAD"],
+        maxResults=limit,
+    ).execute()
+
+    messages = []
+    for item in listing.get("messages", []):
+        try:
+            message = service.users().messages().get(
+                userId="me",
+                id=item["id"],
+                format="metadata",
+                metadataHeaders=["From", "Subject", "Date"],
+            ).execute()
+        except Exception:
+            # One malformed or unavailable message should not hide the others.
+            continue
+
+        headers = {
+            header.get("name", "").lower(): header.get("value", "")
+            for header in message.get("payload", {}).get("headers", [])
+        }
+        sender_name, sender_address = parseaddr(headers.get("from", ""))
+        sender = sender_name or sender_address or headers.get("from", "Unknown sender")
+        internal_date = message.get("internalDate")
+        received_at = None
+        if internal_date:
+            try:
+                received_at = datetime.fromtimestamp(
+                    int(internal_date) / 1000, tz=timezone.utc
+                ).isoformat()
+            except (TypeError, ValueError, OSError):
+                received_at = None
+
+        messages.append({
+            "id": message.get("id", item["id"]),
+            "sender": sender,
+            "subject": headers.get("subject", "(No subject)"),
+            "snippet": message.get("snippet", ""),
+            "received_at": received_at,
+        })
+
+    return {
+        "unread": int(listing.get("resultSizeEstimate", 0)),
+        "messages": messages,
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+    }
