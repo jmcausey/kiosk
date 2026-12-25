@@ -176,6 +176,8 @@
       }
     };
     renderSet();
+    // Duplicate the sequence so the ticker can loop without a visible reset.
+    for (const child of [...track.children]) track.append(child.cloneNode(true));
     const duration = Math.max(45, emails.reduce((sum, item) => sum + (String(item.snippet || '').length + String(item.subject || '').length) / 18, 0) * 2.8);
     track.style.setProperty('--ticker-duration', duration + 's');
     ticker.append(track);
