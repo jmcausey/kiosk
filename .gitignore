@@ -25,3 +25,5 @@ data/
 .DS_Store
 .idea/
 .vscode/
+.secret
+config/google-oauth-clint.json
