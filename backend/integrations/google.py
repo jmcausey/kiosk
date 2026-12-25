@@ -87,16 +87,29 @@ def _load_credentials(service: str) -> Credentials | None:
     return Credentials.from_authorized_user_info(json.loads(payload), SCOPES[service])
 
 
-def _flow(service: str, state: str | None = None) -> Flow:
+def _flow(
+    service: str,
+    state: str | None = None,
+    code_verifier: str | None = None,
+) -> Flow:
     client_file = Path(CLIENT_FILE)
     if not client_file.is_absolute():
         client_file = ROOT / client_file
     if not client_file.is_file():
-        raise HTTPException(503, "Google OAuth client file is missing. See config/google-oauth-client.example.json.")
-    flow = Flow.from_client_secrets_file(str(client_file), scopes=SCOPES[service], state=state)
+        raise HTTPException(
+            503,
+            "Google OAuth client file is missing. "
+            "See config/google-oauth-client.example.json.",
+        )
+
+    flow = Flow.from_client_secrets_file(
+        str(client_file),
+        scopes=SCOPES[service],
+        state=state,
+        code_verifier=code_verifier,
+    )
     flow.redirect_uri = REDIRECT_URI
     return flow
-
 
 def _authorized_credentials(service: str) -> Credentials:
     credentials = _load_credentials(service)
@@ -118,22 +131,33 @@ def google_status() -> dict[str, Any]:
     return {service: connected.get(service, {"connected": False}) for service in SCOPES}
 
 
+
 @router.get("/connect/{service}")
 def connect_google(service: str, request: Request):
     if service not in SCOPES:
         raise HTTPException(404, "Supported services are calendar and gmail.")
+
     if not os.getenv("KIOSK_SESSION_SECRET"):
-        raise HTTPException(503, "Set a unique KIOSK_SESSION_SECRET before connecting Google.")
+        raise HTTPException(
+            503,
+            "Set a unique KIOSK_SESSION_SECRET before connecting Google.",
+        )
+
     _fernet()
     flow = _flow(service)
+
     authorization_url, state = flow.authorization_url(
         access_type="offline",
         include_granted_scopes="true",
         prompt="consent",
     )
+
     request.session["google_oauth_state"] = state
     request.session["google_oauth_service"] = service
+    request.session[f"google_oauth_code_verifier_{service}"] = flow.code_verifier
+
     return RedirectResponse(authorization_url)
+
 
 
 @router.get("/callback")
@@ -141,13 +165,43 @@ def google_callback(request: Request):
     service = request.session.pop("google_oauth_service", None)
     expected_state = request.session.pop("google_oauth_state", None)
     returned_state = request.query_params.get("state")
+
     if service not in SCOPES or not expected_state or returned_state != expected_state:
-        raise HTTPException(400, "Google OAuth state validation failed. Start the connection again.")
+        raise HTTPException(
+            400,
+            "Google OAuth state validation failed. Start the connection again.",
+        )
+
+    code_verifier = request.session.pop(
+        f"google_oauth_code_verifier_{service}",
+        None,
+    )
+
+    if not code_verifier:
+        raise HTTPException(
+            400,
+            "Google OAuth PKCE verifier is missing. Start the connection again.",
+        )
+
     if request.query_params.get("error"):
         raise HTTPException(400, "Google authorization was not completed.")
-    flow = _flow(service, state=expected_state)
+
+    flow = _flow(
+    service,
+    state=expected_state,
+    code_verifier=code_verifier,
+)
+
+# Google returns previously granted scopes as well as the newly
+# requested scope. Tell OAuthlib to expect the combined permissions.
+    flow.oauth2session.scope = [
+        scope
+        for service_scopes in SCOPES.values()
+        for scope in service_scopes ]
+
     flow.fetch_token(authorization_response=str(request.url))
     _save_credentials(service, flow.credentials)
+
     return RedirectResponse("/setup?connected=" + service, status_code=303)
 
 
