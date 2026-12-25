@@ -2,7 +2,7 @@ name: Kiosk CI
 
 on:
   push:
-    branches: [main, canvas-foundation]
+    branches: [main, canvas-foundation, feature/main-message-space]
   pull_request:
     branches: [main]
 
@@ -21,5 +21,9 @@ jobs:
         run: pip install -r requirements.txt
       - name: Compile Python modules
         run: python -m compileall -q app.py backend
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Check frontend JavaScript syntax
+        run: node --check frontend/assets/js/canvas.js
       - name: Import application
         run: python -c "from app import app; print(app.title, app.version)"
