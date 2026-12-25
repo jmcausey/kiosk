@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101416">
+  <title>Kiosk — Connections</title>
+  <link rel="stylesheet" href="/assets/css/canvas.css">
+  <style>
+    body { overflow:auto; }
+    .setup-wrap { width:min(760px, calc(100% - 40px)); margin:8vh auto; }
+    .setup-panel { margin-top:28px; padding:28px; border:1px solid #d5e0d51c; background:#dce9df08; }
+    .service { display:flex; justify-content:space-between; align-items:center; gap:20px; padding:20px 0; border-bottom:1px solid #d5e0d51c; }
+    .service:last-child { border:0; }
+    .service h2 { margin:0 0 6px; font-size:20px; font-weight:400; }
+    .service p { margin:0; color:#9ba79f; font-size:13px; line-height:1.6; }
+    .connect { display:inline-block; padding:11px 16px; border:1px solid #b5d4c9; color:#dce9df; text-decoration:none; font:11px 'DM Mono',monospace; letter-spacing:.08em; white-space:nowrap; }
+    .connect:hover { background:#b5d4c91a; }
+    .note { margin-top:24px; color:#9ba79f; font-size:12px; line-height:1.8; }
+    .back { display:inline-block; margin-top:24px; color:#b5d4c9; font:11px 'DM Mono',monospace; text-decoration:none; }
+    @media(max-width:560px){.service{align-items:flex-start;flex-direction:column}.connect{margin-top:8px}}
+  </style>
+</head>
+<body>
+  <main class="setup-wrap">
+    <p class="eyebrow">KIOSK · PRIVATE CONFIGURATION</p>
+    <h1 style="font:300 clamp(42px,8vw,76px) Manrope,sans-serif;letter-spacing:-.06em;margin:18px 0 8px">Connections</h1>
+    <p class="muted">Choose which personal services Kiosk may read. Each connection is optional and authorized separately.</p>
+    <section class="setup-panel">
+      <div class="service">
+        <div><h2>Google Calendar</h2><p>Show the time of the next event. Event titles and locations stay hidden by default.</p></div>
+        <a class="connect" href="/api/v1/integrations/google/connect/calendar">CONNECT CALENDAR ↗</a>
+      </div>
+      <div class="service">
+        <div><h2>Gmail</h2><p>Show an unread-message count only. Kiosk does not retrieve message bodies or subjects.</p></div>
+        <a class="connect" href="/api/v1/integrations/google/connect/gmail">CONNECT GMAIL ↗</a>
+      </div>
+    </section>
+    <p class="note">News headlines are public RSS feeds and do not require a Google sign-in. Google connections use read-only access. Credentials are encrypted locally; disconnecting a service deletes its stored credentials. This setup page is intended for the device owner, not the ambient display.</p>
+    <a class="back" href="/">← RETURN TO THE CANVAS</a>
+  </main>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const connected = params.get('connected');
+    if (connected) {
+      const note = document.createElement('p');
+      note.className = 'note';
+      note.textContent = 'Google ' + connected + ' connected successfully.';
+      document.querySelector('.setup-panel').prepend(note);
+    }
+  </script>
+</body>
+</html>
