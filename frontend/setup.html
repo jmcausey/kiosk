@@ -28,15 +28,16 @@
     <p class="muted">Choose which personal services Kiosk may read. Each connection is optional and authorized separately.</p>
     <section class="setup-panel">
       <div class="service">
-        <div><h2>Google Calendar</h2><p>Show the time of the next event. Event titles and locations stay hidden by default.</p></div>
+        <div><h2>Google Calendar</h2><p>Show upcoming events in the central message space. Event titles and locations remain hidden unless you enable KIOSK_SHOW_EVENT_DETAILS in your private environment settings.</p></div>
         <a class="connect" href="/api/v1/integrations/google/connect/calendar">CONNECT CALENDAR ↗</a>
       </div>
       <div class="service">
-        <div><h2>Gmail</h2><p>Show an unread-message count only. Kiosk does not retrieve message bodies or subjects.</p></div>
-        <a class="connect" href="/api/v1/integrations/google/connect/gmail">CONNECT GMAIL ↗</a>
+        <div><h2>Gmail</h2><p>Show the unread count and a slow-moving ticker with sender, subject, and Gmail-generated message snippets. The central message space can display each unread email in larger type. Kiosk does not fetch full message bodies or attachments.</p></div>
+        <a class="connect" href="/api/v1/integrations/google/connect/gmail">CONNECT / RECONNECT GMAIL ↗</a>
       </div>
     </section>
-    <p class="note">News headlines are public RSS feeds and do not require a Google sign-in. Google connections use read-only access. Credentials are encrypted locally; disconnecting a service deletes its stored credentials. This setup page is intended for the device owner, not the ambient display.</p>
+    <p class="note">Gmail now requests Google’s read-only Gmail permission so it can retrieve sender, subject, and short snippets. If Gmail was connected previously, reconnect it here to grant the updated permission. Message details are fetched for display and are not saved to Kiosk’s database. Google OAuth credentials remain encrypted locally. Google may require additional OAuth verification before this restricted permission can be used by a publicly distributed application.</p>
+    <p class="note">News headlines are public RSS feeds and do not require a Google sign-in. Disconnecting a service deletes its locally stored credentials. This setup page is intended for the device owner, not the ambient display.</p>
     <a class="back" href="/">← RETURN TO THE CANVAS</a>
   </main>
   <script>
