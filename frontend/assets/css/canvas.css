@@ -44,6 +44,16 @@ body { min-height: 100svh; overflow: hidden; }
 .brief-row small { color:#87948c; font-size:11px; }
 .brief-row a { color:#b5d4c9; text-decoration:none; }
 .headlines { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 28px; margin:20px 0 4px; }
-.headline { display:flex; flex-direction:column; gap:5px; margin:0; color:#dce4dd; font-size:clamp(12px,1.05vw,15px); line-height:1.45; font-weight:300; }
+.headline {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin: 0;
+    color: #dce4dd;
+    font-size: clamp(16px, 1.4vw, 21px);
+    line-height: 1;
+    font-weight: 300;
+}
+
 .headline small { color:#89968e; font:9px 'DM Mono',monospace; letter-spacing:.1em; text-transform:uppercase; }
 @media(max-width:700px) { .headlines { grid-template-columns:1fr; } .signal-card { max-width:none; } }
