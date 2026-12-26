@@ -32,7 +32,7 @@
       <div class="hairline"></div>
       <div class="brief-row">
         <span class="brief-icon" aria-hidden="true">✉</span>
-        <div><span class="brief-label">INBOX</span><strong id="unread-count">Gmail not connected</strong><small>Unread messages · message contents stay private</small></div>
+        <div><span class="brief-label">INBOX</span><strong id="unread-count">Gmail not connected</strong><small>Unread messages</small></div>
       </div>
       <div class="hairline"></div>
       <div class="brief-row">
@@ -41,7 +41,29 @@
       </div>
     </section>
 
-    <section class="signal-card element" aria-label="World headlines and ambient signal">
+    <section id="kiosk-main-message-space" class="main-message-space element" aria-label="Kiosk main message" aria-live="polite" aria-atomic="true">
+      <div class="message-meta">
+        <span id="message-source" class="eyebrow">KIOSK · DAILY MOMENT</span>
+        <span id="message-position" class="message-position"></span>
+      </div>
+      <div class="message-content" id="message-content">
+        <p class="message-title">A little space to pause.</p>
+        <p class="message-summary">Your messages, plans, and the world around you will appear here.</p>
+      </div>
+      <div class="message-progress" aria-hidden="true"><span id="message-progress-bar"></span></div>
+    </section>
+
+    <section class="inbox-strip element" aria-label="Unread email overview">
+      <div class="inbox-heading">
+        <div><span class="eyebrow">INBOX</span><span class="inbox-caption">LATEST UNREAD MESSAGES</span></div>
+        <div class="inbox-count"><strong id="inbox-count">—</strong><span>UNREAD</span></div>
+      </div>
+      <div id="email-ticker" class="email-ticker" aria-live="off">
+        <p class="ticker-empty">Connect Gmail in private setup to display unread messages.</p>
+      </div>
+    </section>
+
+    <section class="signal-card element" aria-label="World headlines">
       <div class="signal-heading"><span class="eyebrow">A WINDOW ON THE WORLD</span><span class="muted">LATEST HEADLINES</span></div>
       <div id="headlines" class="headlines"><p class="muted">Gathering the latest headlines…</p></div>
       <svg class="signal" viewBox="0 0 620 180" role="img" aria-label="Slowly animated abstract wave">
