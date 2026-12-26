@@ -172,13 +172,20 @@ def google_callback(request: Request):
     if request.query_params.get("error"):
         raise HTTPException(400, "Google authorization was not completed.")
 
+    # Google returns the scopes actually granted for this authorization.
+    # With incremental authorization this can be just the requested service's
+    # scope, or it can include scopes granted in an earlier consent. Match
+    # OAuthlib's expected scope to Google's response while ensuring that the
+    # requested permission was actually granted.
+    returned_scopes = request.query_params.get("scope", "").split()
+    if not set(SCOPES[service]).issubset(returned_scopes):
+        raise HTTPException(
+            400,
+            "Google did not grant the permission Kiosk requested. Start the connection again.",
+        )
+
     flow = _flow(service, state=expected_state, code_verifier=code_verifier)
-    # Google may return scopes previously granted to the same OAuth client.
-    flow.oauth2session.scope = [
-        scope
-        for service_scopes in SCOPES.values()
-        for scope in service_scopes
-    ] + LEGACY_SCOPES
+    flow.oauth2session.scope = returned_scopes
     flow.fetch_token(authorization_response=str(request.url))
     _save_credentials(service, flow.credentials)
     return RedirectResponse("/setup?connected=" + service, status_code=303)
