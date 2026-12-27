@@ -20,7 +20,7 @@ body { min-height: 100svh; overflow: hidden; }
 .element { opacity: 0; transform: translateY(12px); animation: arrive 1.8s cubic-bezier(.2,.7,.2,1) forwards; }
 .time-block { align-self: center; animation-delay: .2s; }
 .eyebrow { margin: 0; color: #a5b0a9; font: 10px 'DM Mono', monospace; letter-spacing: .17em; }
-#clock { display: block; margin: 1.1rem 0 .6rem; font: 300 clamp(3rem, 5vw, 6rem)/.95 Manrope, sans-serif; letter-spacing: -.085em; font-variant-numeric: tabular-nums; }
+#clock { display: block; margin: 1.1rem 0 .6rem; font: 300 40px/.95 Manrope, sans-serif; letter-spacing: -.085em; font-variant-numeric: tabular-nums; }
 .time-note { margin: 1.5rem 0 0; color: #bdc7c0; font-size: clamp(14px,1.2vw,18px); font-weight: 300; letter-spacing: .04em; }
 .weather-card { align-self: center; width: 100%; padding: clamp(14px,1.4vw,24px); border: 1px solid #d5e0d51c; background: linear-gradient(145deg,#dce9df0c,#dce9df03); backdrop-filter: blur(12px); animation-delay: .65s; }
 .weather-main { display: flex; align-items: center; gap: 18px; margin: 30px 0 10px; }
@@ -48,7 +48,7 @@ body { min-height: 100svh; overflow: hidden; }
   .weather-card { width: 100%; }
   .footer { gap: 12px; flex-wrap: wrap; font-size: 8px; }
 }
-@media (max-width: 700px) { .time-region { grid-template-columns: 1fr; } #clock { font-size: clamp(5rem,20vw,8rem); } }
+@media (max-width: 700px) { .time-region { grid-template-columns: 1fr; } #clock { font-size: 40px; } }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; } }
 
 .brief-row { display:flex; align-items:center; gap:16px; margin:20px 0; }
