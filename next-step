@@ -80,3 +80,7 @@ Existing working integrations must be preserved.
 - Text remains readable throughout scrolling.
 - Failed data sources do not prevent the display from running.
 - The kiosk launches successfully on different computers.
+
+
+## To Do:
+	* #clock is not rendering at 40px, canvas.css updated yet old clamp code is rendered
