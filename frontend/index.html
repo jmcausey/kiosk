@@ -17,62 +17,71 @@
       <span class="live-indicator"><i></i> AMBIENT CANVAS</span>
     </header>
 
-    <section class="time-block element" aria-label="Current time">
-      <p class="eyebrow" id="date">Loading date</p>
-      <time id="clock">--:--</time>
-      <p class="time-note">A little space to pause.</p>
+    <section class="time-region" aria-label="Time and daily briefing">
+      <section class="time-block element" aria-label="Current time">
+        <p class="eyebrow" id="date">Loading date</p>
+        <time id="clock">--:--</time>
+        <p class="time-note">A little space to pause.</p>
+      </section>
+
+      <section class="weather-card element" aria-label="Personal briefing">
+        <span class="eyebrow">YOUR DAY</span>
+        <div class="brief-row">
+          <span class="brief-icon" aria-hidden="true">◷</span>
+          <div><span class="brief-label">NEXT ON YOUR CALENDAR</span><strong id="next-event">Calendar not connected</strong><small id="next-event-time">Connect privately in setup</small></div>
+        </div>
+        <div class="hairline"></div>
+        <div class="brief-row">
+          <span class="brief-icon" aria-hidden="true">✉</span>
+          <div><span class="brief-label">INBOX</span><strong id="unread-count">Gmail not connected</strong><small>Unread messages</small></div>
+        </div>
+        <div class="hairline"></div>
+        <div class="brief-row">
+          <span class="brief-icon" aria-hidden="true">◎</span>
+          <div><span class="brief-label">CONNECTIONS</span><strong id="connection-state">Checking services…</strong><small><a href="/setup">Private setup</a></small></div>
+        </div>
+      </section>
     </section>
 
-    <section class="weather-card element" aria-label="Personal briefing">
-      <span class="eyebrow">YOUR DAY</span>
-      <div class="brief-row">
-        <span class="brief-icon" aria-hidden="true">◷</span>
-        <div><span class="brief-label">NEXT ON YOUR CALENDAR</span><strong id="next-event">Calendar not connected</strong><small id="next-event-time">Connect privately in setup</small></div>
-      </div>
-      <div class="hairline"></div>
-      <div class="brief-row">
-        <span class="brief-icon" aria-hidden="true">✉</span>
-        <div><span class="brief-label">INBOX</span><strong id="unread-count">Gmail not connected</strong><small>Unread messages</small></div>
-      </div>
-      <div class="hairline"></div>
-      <div class="brief-row">
-        <span class="brief-icon" aria-hidden="true">◎</span>
-        <div><span class="brief-label">CONNECTIONS</span><strong id="connection-state">Checking services…</strong><small><a href="/setup">Private setup</a></small></div>
-      </div>
+    <section class="main-region" aria-label="Main information">
+      <section id="kiosk-main-message-space" class="main-message-space element" aria-label="Kiosk main message" aria-live="polite" aria-atomic="true">
+        <div class="message-meta">
+          <span id="message-source" class="eyebrow">KIOSK · DAILY MOMENT</span>
+          <span id="message-position" class="message-position"></span>
+        </div>
+        <div class="message-content" id="message-content">
+          <p class="message-title">A little space to pause.</p>
+          <p class="message-summary">Your messages, plans, and the world around you will appear here.</p>
+        </div>
+        <div class="message-progress" aria-hidden="true"><span id="message-progress-bar"></span></div>
+      </section>
+
+      <section class="inbox-strip element" aria-label="Unread email overview">
+        <div class="inbox-heading">
+          <div><span class="eyebrow">INBOX</span><span class="inbox-caption">LATEST UNREAD MESSAGES</span></div>
+          <div class="inbox-count"><strong id="inbox-count">—</strong><span>UNREAD</span></div>
+        </div>
+        <div id="email-ticker" class="email-ticker" aria-live="off">
+          <p class="ticker-empty">Connect Gmail in private setup to display unread messages.</p>
+        </div>
+      </section>
+
+      <section class="signal-card element" aria-label="World headlines">
+        <div class="signal-heading"><span class="eyebrow">A WINDOW ON THE WORLD</span><span class="muted">LATEST HEADLINES</span></div>
+        <div id="headlines" class="headlines"><p class="muted">Gathering the latest headlines…</p></div>
+        <svg class="signal" viewBox="0 0 620 180" role="img" aria-label="Slowly animated abstract wave">
+          <defs><linearGradient id="wave" x1="0" x2="1"><stop stop-color="#b5d4c9"/><stop offset="1" stop-color="#d8b995"/></linearGradient></defs>
+          <path class="wave wave-one" d="M0 95 C70 20 120 170 200 95 S330 20 410 95 S540 170 620 95"/>
+          <path class="wave wave-two" d="M0 110 C80 170 130 35 220 100 S360 160 440 90 S550 35 620 105"/>
+        </svg>
+        <p class="signal-caption">Small changes make a larger picture.</p>
+      </section>
     </section>
 
-    <section id="kiosk-main-message-space" class="main-message-space element" aria-label="Kiosk main message" aria-live="polite" aria-atomic="true">
-      <div class="message-meta">
-        <span id="message-source" class="eyebrow">KIOSK · DAILY MOMENT</span>
-        <span id="message-position" class="message-position"></span>
-      </div>
-      <div class="message-content" id="message-content">
-        <p class="message-title">A little space to pause.</p>
-        <p class="message-summary">Your messages, plans, and the world around you will appear here.</p>
-      </div>
-      <div class="message-progress" aria-hidden="true"><span id="message-progress-bar"></span></div>
-    </section>
-
-    <section class="inbox-strip element" aria-label="Unread email overview">
-      <div class="inbox-heading">
-        <div><span class="eyebrow">INBOX</span><span class="inbox-caption">LATEST UNREAD MESSAGES</span></div>
-        <div class="inbox-count"><strong id="inbox-count">—</strong><span>UNREAD</span></div>
-      </div>
-      <div id="email-ticker" class="email-ticker" aria-live="off">
-        <p class="ticker-empty">Connect Gmail in private setup to display unread messages.</p>
-      </div>
-    </section>
-
-    <section class="signal-card element" aria-label="World headlines">
-      <div class="signal-heading"><span class="eyebrow">A WINDOW ON THE WORLD</span><span class="muted">LATEST HEADLINES</span></div>
-      <div id="headlines" class="headlines"><p class="muted">Gathering the latest headlines…</p></div>
-      <svg class="signal" viewBox="0 0 620 180" role="img" aria-label="Slowly animated abstract wave">
-        <defs><linearGradient id="wave" x1="0" x2="1"><stop stop-color="#b5d4c9"/><stop offset="1" stop-color="#d8b995"/></linearGradient></defs>
-        <path class="wave wave-one" d="M0 95 C70 20 120 170 200 95 S330 20 410 95 S540 170 620 95"/>
-        <path class="wave wave-two" d="M0 110 C80 170 130 35 220 100 S360 160 440 90 S550 35 620 105"/>
-      </svg>
-      <p class="signal-caption">Small changes make a larger picture.</p>
-    </section>
+    <aside class="up-next-region" aria-label="Up next">
+      <span class="eyebrow">UP NEXT</span>
+      <p class="up-next-placeholder">A preview of upcoming content will appear here.</p>
+    </aside>
 
     <footer class="footer"><span>OBSERVE · BREATHE · BEGIN AGAIN</span><span id="local-zone"></span></footer>
   </main>
